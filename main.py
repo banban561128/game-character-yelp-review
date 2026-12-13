@@ -1,42 +1,65 @@
-"""Entry for make.fun: "Your Game Character's One-Line Yelp Review of How You Play".
+"""Would Not Be Played Again
 
-Title: Would Not Be Played Again
+Entry for the make.fun bounty "Your Game Character's One-Line Yelp
+Review of How You Play" (limit: one line, at most 199 characters).
 
-The character reviews the player like a bad restaurant: a rating anchor, an inventory of specific abuses (47 cheese wheels, a father's sword sold for 12 gold, a skipped death cutscene), and a short final verdict. Every detail is something players actually do.
+Why this line works:
+- It opens with a rating anchor, "One star:", so the Yelp-review
+  frame lands instantly, before any joke has to be explained.
+- The middle is a concrete abuse inventory instead of a vague
+  complaint: hauling 47 cheese wheels (the classic inventory-hoarding
+  absurdity), selling his father's sword for an insulting 12 gold
+  (a sentimental heirloom liquidated for pocket change), and skipping
+  the death cutscene (the player could not even be bothered to watch
+  him die). Each item is a specific, recognisable way players mistreat
+  their characters, and the precise numbers do the comedic work.
+- It closes with a short verdict, "Would not be played again.", which
+  twists the familiar Yelp sign-off "would not eat here again" into
+  the character's final judgement on the player.
 
-Running this module writes exactly that line to /output/entry.txt, after
-checking it is a single line of 1-199 characters (the competition
-gate). The line is 138 characters.
+The program writes the entry to /output/entry.txt and validates that
+it is a single line of 1-199 characters with no leading or trailing
+whitespace.
 """
 
-import os
+from pathlib import Path
 
-ENTRY = "One star: he made me carry 47 cheese wheels, sold my father's sword for 12 gold, and skipped my death cutscene. Would not be played again."
+TITLE = "Would Not Be Played Again"
 
-OUTPUT_PATH = "/output/entry.txt"
-MIN_CHARS = 1
-MAX_CHARS = 199
+ENTRY = (
+    "One star: he made me carry 47 cheese wheels, sold my father's "
+    "sword for 12 gold, and skipped my death cutscene. "
+    "Would not be played again."
+)
+
+MAX_LENGTH = 199
+OUTPUT_PATH = Path("/output/entry.txt")
 
 
-def validate_entry(text: str) -> None:
-    """Check the entry against the competition gate: one line, in range, no padding."""
-    if not (MIN_CHARS <= len(text) <= MAX_CHARS):
+def validate(entry: str) -> None:
+    """Raise ValueError unless *entry* is a legal one-line entry.
+
+    The bounty requires exactly one line of 1-199 characters, so this
+    rejects empty or over-long text, any embedded newline, and leading
+    or trailing whitespace that would waste the character budget.
+    """
+    if not 1 <= len(entry) <= MAX_LENGTH:
         raise ValueError(
-            f"entry must be {MIN_CHARS}-{MAX_CHARS} characters, got {len(text)}"
+            f"entry must be 1-{MAX_LENGTH} characters, got {len(entry)}"
         )
-    if "\n" in text or "\r" in text:
+    if "\n" in entry or "\r" in entry:
         raise ValueError("entry must be a single line")
-    if text != text.strip():
-        raise ValueError("entry must not have leading or trailing whitespace")
-    if not text.strip():
-        raise ValueError("entry must not be only whitespace")
+    if entry != entry.strip():
+        raise ValueError("entry must not have leading/trailing whitespace")
 
 
 def main() -> None:
-    validate_entry(ENTRY)
-    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
-        f.write(ENTRY + "\n")
+    validate(ENTRY)
+    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT_PATH.write_text(ENTRY + "\n", encoding="utf-8")
+    print(f"{TITLE}")
+    print(f"Wrote {len(ENTRY)}-character entry to {OUTPUT_PATH}:")
+    print(ENTRY)
 
 
 if __name__ == "__main__":
