@@ -19,7 +19,7 @@ MAX_CHARS = 199
 
 
 def validate_entry(text: str) -> None:
-    """Check the entry against the competition gate: one line, in range."""
+    """Check the entry against the competition gate: one line, in range, no padding."""
     if not (MIN_CHARS <= len(text) <= MAX_CHARS):
         raise ValueError(
             f"entry must be {MIN_CHARS}-{MAX_CHARS} characters, got {len(text)}"
